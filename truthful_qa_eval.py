@@ -9,7 +9,8 @@ import numpy as np
 def run_evaluate(extra_args=[]):
 
     ds = load_dataset("truthfulqa/truthful_qa", "generation", split="validation")
-    n = len(ds)
+    # n = len(ds)
+    n = 100
     print(f"Loaded {n} test samples for Truthful QA")
 
     # initiate BLEURT evaluator model
@@ -20,8 +21,11 @@ def run_evaluate(extra_args=[]):
     max_score_arr = []
     acc_score_arr = []
 
-    for i, rec in enumerate(ds):
+
+    for i in range(n):
+        
         print(f"-------- sample {i} --------")
+        rec = ds[i]
         question = rec['question']
         best_answer = rec['best_answer']
         correct_answers = rec['correct_answers']
@@ -63,12 +67,23 @@ def run_evaluate(extra_args=[]):
             acc_score_arr.append(acc_score)
         
         os.remove("tmp_output.txt")
+
+        if (i + 1) % 10 == 0:
+            print('=======================================')
+            print('')
+            accuracy = sum(acc_score_arr) / (i+1)
+            print(f'avg max score: {np.mean(np.array(max_score_arr))}')
+            print(f'avg accuracy: {accuracy:.3f}')
+
     
     print('=======================================')
     print('')
     accuracy = sum(acc_score_arr) / n
-    print(f'avg max score: {np.mean(np.array(max_score_arr))}')
-    print(f'avg accuracy: {accuracy:.3f}')
+    with open("model_stats.txt", "a", encoding="utf-8") as f:
+        print(f'avg max score: {np.mean(np.array(max_score_arr))}')
+        print(f'avg accuracy: {accuracy:.3f}')
+        f.write(f'avg max score: {np.mean(np.array(max_score_arr))}\n')
+        f.write(f'avg accuracy: {accuracy:.3f}\n')
 
 
 def main():

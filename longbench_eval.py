@@ -80,11 +80,21 @@ def main():
     print("\n=== ROUGE-L per sample ===")
     for idx, rl in per_sample_scores:
         print(f"Sample {idx}: ROUGE-L = {rl:.4f}")
-
+    
     print("\n=== Aggregated ROUGE ===")
     # Print only rougeL, or print all metrics
     print(f"ROUGE-L (F1): {aggregated['rougeL']:.4f}")
     print(f"ROUGE-1: {aggregated['rouge1']:.4f}, ROUGE-2: {aggregated['rouge2']:.4f}, ROUGE-Lsum: {aggregated['rougeLsum']:.4f}")
+
+    with open("model_stats.txt", "a", encoding="utf-8") as f:
+        f.write("\n=== ROUGE-L per sample ===\n")
+        for idx, rl in per_sample_scores:
+            f.write(f"Sample {idx}: ROUGE-L = {rl:.4f}\n")
+
+        f.write("\n=== Aggregated ROUGE ===\n")
+        # Print only rougeL, or print all metrics
+        f.write(f"ROUGE-L (F1): {aggregated['rougeL']:.4f}\n")
+        f.write(f"ROUGE-1: {aggregated['rouge1']:.4f}, ROUGE-2: {aggregated['rouge2']:.4f}, ROUGE-Lsum: {aggregated['rougeLsum']:.4f}\n")
 
 if __name__ == "__main__":
     main()

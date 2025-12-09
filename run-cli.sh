@@ -1,6 +1,8 @@
 #!/bin/sh
 #
 
+ADB="/mnt/c/Android/platform-tools/adb.exe"
+
 # Basedir on device
 basedir=/data/local/tmp/llama.cpp
 
@@ -42,12 +44,12 @@ ndev=
 set -x
 
 # Windows: replace adb with the absolute path of your adb.exe executable
-adb $adbserial shell " \
+"$ADB" $adbserial shell " \
   cd $basedir; ulimit -c unlimited;        \
     LD_LIBRARY_PATH=$basedir/$branch/lib   \
     ADSP_LIBRARY_PATH=$basedir/$branch/lib \
     $verbose $experimental $sched $opmask $profile $nhvx $ndev           \
       ./$branch/bin/llama-cli -m $basedir/../gguf/$model       \
-         -t 4 --mlock --ctx-size 32768 --batch-size 1 -ctk q8_0 -ctv q8_0 --temp 1.0 --seed 42 --no-display-prompt -fa on \
+         -t 4 --mlock --ctx-size 32768 --context-shift --batch-size 1024 -ctk q8_0 -ctv q8_0 --temp 1.0 --seed 42 --no-display-prompt -fa on \
          -ngl 99 --device $device $cli_opts $@ \
 "
